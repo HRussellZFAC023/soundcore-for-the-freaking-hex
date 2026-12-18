@@ -1,70 +1,117 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Soundcore for the Freaking Hex — Double-tap to dictate</title>
-<meta name="description" content="Use a soundcore Work pendant to dictate into a Mac or Windows text field with Hex. Try the cleanup demo, see the settings, and follow the setup guide.">
-<link rel="icon" href="work.svg">
-<link rel="preload" href="dmsans.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css?v=2">
-</head>
-<body>
-<header class="wrap">
-<a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="17" fill="#ff693b"/><path stroke="#201f1a" stroke-width="3" stroke-linecap="round" d="M9 15v4m5-10v16m6-13v10m5-7v4"/></svg>Soundcore <i>×</i> Hex</a>
-<nav><a href="#demo">Try cleanup</a><a href="#guide">Setup</a><a href="https://github.com/HRussellZFAC023/soundcore-for-the-freaking-hex">GitHub ↗</a></nav>
-</header>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Set up soundcore Work with Hex</title>
+<meta name="description" content="Pair soundcore Work with a Mac, set up double-tap dictation in Hex, and optionally use the same microphone on a Windows PC.">
+<link rel="stylesheet" href="style.css?v=3"><link rel="icon" href="work.svg">
+</head><body>
+<header><div><a href="./">soundcore Work <span>with Hex</span></a><a href="https://github.com/HRussellZFAC023/soundcore-for-the-freaking-hex">GitHub ↗</a></div></header>
 <main>
-<section class="hero wrap">
-<div class="lede">
-<div class="kicker"><b></b> A community project for soundcore Work</div>
-<h1>Double-tap.<br>Say <em>the rest.</em></h1>
-<p>Put your cursor in a message, a note or a coding prompt. Tap your pendant twice, speak, then double-tap again. Hex puts the words right where you were typing.</p>
-<div class="actions"><a class="button" href="#guide">Set up my pendant <span>↓</span></a><a class="line" href="#demo">See what gets pasted</a></div>
-<p class="note">One Mac pairing. Optional Windows support.</p>
-</div>
-<figure class="product"><img src="work.svg" width="600" height="610" alt="Illustrated soundcore Work pendant on its cord, with tap marks on the face"><figcaption>soundcore Work <span>D3200</span></figcaption></figure>
+<nav aria-label="On this page">
+<a href="#start">Before you begin</a>
+<a href="#mac">Mac setup</a>
+<a href="#pair">Pair the pendant</a>
+<a href="#hex">Test Hex</a>
+<a href="#bridge">Install the bridge</a>
+<a href="#dictate">Start and stop dictation</a>
+<a href="#windows">Add a Windows PC</a>
+<a href="#cleanup">Text cleanup</a>
+<a href="#help">Troubleshooting</a>
+<a href="#undo">Remove the bridge</a>
+</nav>
+<article>
+<h1>Set up soundcore Work with Hex</h1>
+<p class="intro">Use the front of your pendant to start and stop dictation. Hex types what you say into the text field you selected.</p>
+<p>This guide uses a Mac to handle the double-taps. If you also use a Windows PC, you can share the microphone between the two computers without pairing it again.</p>
+<section id="start">
+<h2>Before you begin</h2>
+<ul><li>Charge your <strong>soundcore Work D3200</strong> and check for firmware updates in the soundcore app.</li>
+<li>Install <a href="https://anoma.ly/hex">Hex</a> in your Mac’s <strong>Home → Applications</strong> folder. Open it and finish downloading a speech model.</li>
+<li>You’ll need Apple’s Command Line Tools to build the bridge. In Terminal, run <code>clang --version</code> to check.</li></ul>
+<p>This is an independent project tested with firmware 03.68 and Hex 3.9.0. Typeless isn’t required. If you only want cleaner text from your existing microphone, go directly to <a href="#cleanup">Text cleanup</a>.</p>
 </section>
-<section id="demo"><div class="wrap demo">
-<div><div class="kicker">Try the cleanup</div>
-<h2>Change your mind <em>mid-sentence.</em></h2>
-<p>Sometimes you start a sentence twice. Sometimes Tuesday becomes Wednesday. Try editing a sample to see which words the cleanup keeps.</p>
-<p class="note">The same rules run here and in the Hex add-on. Your text stays in this tab. No microphone or AI is used in this demo.</p></div>
+<section id="mac"><h2>Mac setup</h2>
+<div class="device"><img src="work.svg" width="154" height="156" alt="The round front touch surface and the small button on the right edge of soundcore Work">
+<div><h3 id="pair">1. Pair the pendant</h3>
+<p>Take the pendant out of its case. With the side button released, press it three times until the light flashes blue.</p>
+<p>On your Mac, open <strong>System Settings → Bluetooth</strong>. Find <strong>soundcore Work</strong> and click <strong>Connect</strong>. If it already shows Connected, skip pairing.</p></div></div>
+<h3 id="hex">2. Test the microphone in Hex</h3>
+<ol><li>Open Hex and select <strong>General</strong>.</li><li>Under <strong>Audio → Microphone</strong>, select <strong>soundcore Work</strong>. Turn off the option to use the Mac microphone instead of Bluetooth if it’s enabled.</li><li>Set the dictation shortcut to <kbd>F18</kbd> if your keyboard has it. Otherwise keep a working shortcut for this test.</li>
+<li>Click in a blank note. Start dictation with the shortcut, say a short sentence and stop. Check that the words appear before continuing.</li></ol>
+<figure><a href="hex-input.png"><img src="hex-input.png" width="1960" height="1520" alt="Hex General. Dictation shortcut is at the top. Microphone is under Audio near the bottom."></a><figcaption>Hex General settings. The screenshot shows sample values. Choose soundcore Work instead of Alex Pods.</figcaption></figure>
+<h3 id="bridge">3. Install the bridge</h3>
+<p>The bridge is a small background app that listens for taps and tells Hex when to record. Close any other app that controls the pendant. Finish any recording before you install it.</p>
+<p>In Terminal, download the source and run the offline tests. If you already have a checkout, open that folder instead of cloning it again.</p>
+<pre><code>git clone https://github.com/HRussellZFAC023/soundcore-for-the-freaking-hex.git
+cd soundcore-for-the-freaking-hex
+sh mac/test.sh</code></pre>
+<p>Look for the test results marked <strong>PASS</strong>. Then open <strong>System Information → Bluetooth</strong> and find the address under soundcore Work. Use the pendant’s address, not your Mac’s.</p>
+<p>Replace the example below with your own address. Keep it private.</p>
+<pre><code>export SOUNDCORE_ADDRESS=02:00:00:00:00:01
+sh mac/build.sh --stage</code></pre>
+<p>The last line is the path to a test build. Verify that copy first. Replace the path in quotes with the full path Terminal printed.</p>
+<pre><code>codesign --verify --strict "/path/to/Soundcore Mic Bridge.app"</code></pre>
+<p>If verification succeeds, back up any previous bridge and run these commands to install and start the app.</p>
+<pre><code>sh mac/build.sh
+"$HOME/Applications/Soundcore Mic Bridge.app/Contents/MacOS/soundcore-mic-bridge"</code></pre>
+<p>Leave Terminal open while testing. Review Bluetooth, microphone and Accessibility requests on the Mac. Bluetooth handles taps, microphone access allows audio forwarding and Accessibility supports keyboard shortcuts. The bridge maps a quick Right Command tap to F18 and Control + Option + D, A or T to F18, F19 or F20.</p>
+<details><summary>Using a coding agent for setup?</summary><p>Give it the <a href="https://github.com/HRussellZFAC023/soundcore-for-the-freaking-hex/blob/main/AGENTS.md">agent instructions</a> and tell it which computers to configure. Approve permissions yourself. The <a href="https://github.com/HRussellZFAC023/soundcore-for-the-freaking-hex/blob/main/SETUP.md">technical guide</a> covers signing and optional startup at login.</p></details>
+</section>
+<section id="dictate"><h2>Start and stop dictation</h2>
+<ol><li>Click where you want the text to appear.</li><li>Double-tap the <strong>flat front surface</strong> of the pendant. Leave the side button alone.</li><li>Wait for Hex’s recording indicator, then speak.</li><li>Double-tap the front again. Wait for the words to appear and check them before sending.</li></ol>
+<p>Try a second sentence after a short pause. If both sentences appear and you only use a Mac, you’re done.</p></section>
+<section id="windows"><h2>Add a Windows PC</h2>
+<p>Complete the Mac steps first. With Synergy, the pointer decides where a new dictation starts. Finish the sentence on that computer before moving to another one.</p>
+<aside><strong>Use a trusted, isolated connection.</strong> Windows mode sends unencrypted microphone audio and a token over TCP. It listens on all Mac IPv4 interfaces. Keep it off on shared networks and never expose port 47891 to the internet.</aside>
+<h3>1. Prepare the PC</h3>
+<p>Check that Synergy moves the pointer between both screens. Install Hex for your Windows user and set up <a href="https://vb-audio.com/Cable/">VB-CABLE</a>. Select <strong>CABLE Output</strong> as the microphone in Hex. Leave your usual speakers selected. The receiver plays into CABLE Input, which is the other end of the virtual cable.</p>
+<h3>2. Build the receiver</h3>
+<p>Download the <a href="https://github.com/HRussellZFAC023/soundcore-for-the-freaking-hex/archive/refs/heads/main.zip">project ZIP</a> and extract it. In an x64 Visual Studio 2022 Developer Command Prompt with C++ tools and the Windows SDK, open the extracted project folder and run:</p>
+<pre><code>windows\build.cmd test
+windows\build.cmd</code></pre>
+<p>Check for a passing test and <code>soundcore-mic-bridge.exe</code> in the project folder.</p>
+<h3>3. Connect the two computers</h3>
+<ol><li>In Windows File Explorer, open <code>%LOCALAPPDATA%</code> and create a folder called <code>SoundcoreMicBridge</code> if it doesn’t exist.</li>
+<li>Inside that folder, create <code>config.json</code>. Replace the example IP address with the Mac’s address on your trusted link. Back up an existing config before editing.</li></ol>
+<pre><code>{
+  "host": "192.0.2.1",
+  "port": 47891,
+  "fallback_hosts": [],
+  "auto_switch_default_mic": false,
+  "pendant_switch_mic": false,
+  "always_warm": false
+}</code></pre>
+<ol start="3"><li>On the Mac, use Finder’s <strong>Go → Go to Folder</strong> to open <code>~/Library/Application Support/SoundcoreMicBridge</code>. Copy the file named <code>token</code> privately to the Windows folder alongside config.json. Never paste its contents into chat or an issue.</li>
+<li>When idle, stop the foreground Mac bridge with Control + C. Restart it in the same Terminal with sharing enabled.</li></ol>
+<pre><code>SOUNDCORE_LAN=1 "$HOME/Applications/Soundcore Mic Bridge.app/Contents/MacOS/soundcore-mic-bridge"</code></pre>
+<p>On the PC, run the receiver from the project folder:</p>
+<pre><code>soundcore-mic-bridge.exe --tray</code></pre>
+<p>Click in Notepad and dictate a sentence. Repeat in a Mac note. Each sentence should appear on the screen where you started.</p></section>
+<section id="cleanup"><h2>Text cleanup</h2>
+<p>Hex can remove filler words on its own. Open <strong>Output</strong> and turn on <strong>Clean up what I say</strong>.</p>
+<figure><a href="hex-output.png"><img loading="lazy" src="hex-output.png" width="1960" height="1520" alt="Hex Output with the cleanup switch and the list of Every dictation steps."></a><figcaption>The built-in cleanup switch appears above Every dictation. The steps shown here are examples.</figcaption></figure>
+<h3>Add corrections and numbered lists</h3>
+<ol><li>For a new workspace, run <code>hex commands init</code>. Open <code>~/.config/hex</code> on Mac or <code>%USERPROFILE%\.config\hex</code> on Windows.</li><li>Back up your config. For a fresh setup, copy the contents of <a href="https://github.com/HRussellZFAC023/soundcore-for-the-freaking-hex/blob/main/hex/hex.config.js">hex.config.js</a> into the starter file. Keep a single config. If you already have custom steps, merge them instead of replacing them.</li><li>Run <code>hex commands check</code>. In Output, add <strong>Clear dictation</strong> last under Every dictation. Test by speaking into a note. Hex’s Try field skips custom scripts.</li></ol>
+<h3 id="demo">Try an example</h3>
+<p>Edit the text below to test the project’s rules in this browser. This example doesn’t use your microphone or Apple Intelligence.</p>
 <div class="example">
-<div class="choices" aria-label="Try an example"><button type="button" aria-pressed="true">A correction</button><button type="button" aria-pressed="false">A list</button><button type="button" aria-pressed="false">A prompt</button></div>
-<label for="spoken">What you say <small>Editable</small></label>
-<textarea id="spoken" maxlength="3500" rows="4" spellcheck="false">Can you, can you move the review to Tuesday, actually Wednesday?</textarea>
-<div class="result"><div class="label">What gets pasted</div>
-<output for="spoken" aria-live="polite">Can you move the review to Wednesday?</output></div>
+<div class="choices"><button aria-pressed="true">Correction</button><button aria-pressed="false">List</button><button aria-pressed="false">Prompt</button></div>
+<label for="spoken">Spoken text</label>
+<textarea id="spoken" maxlength="3500" rows="3">Can you, can you move the review to Tuesday, actually Wednesday?</textarea>
+<strong>Result</strong>
+<output for="spoken" aria-live="polite">Can you move the review to Wednesday?</output>
 </div>
-</div></section>
-<section class="wrap guide" id="guide">
-<div class="kicker">Choose your setup</div>
-<h2>Where do you <em>write?</em></h2>
-<div class="paths">
-<article><h3>On my Mac</h3><p>Pair the pendant with your Mac. Try dictating a sentence with <a href="https://anoma.ly/hex">Hex</a>, the local dictation app. Then build the bridge that listens for taps.</p><a href="https://github.com/HRussellZFAC023/soundcore-for-the-freaking-hex/blob/main/SETUP.md#2-mac-bridge">Follow the Mac guide ↗</a></article>
-<article><h3>On Mac and Windows</h3><p>Leave the pendant paired with your Mac. With Synergy and VB-CABLE, the screen your pointer is on gets the next dictation.</p><a href="https://github.com/HRussellZFAC023/soundcore-for-the-freaking-hex/blob/main/SETUP.md#3-windows-extension">Add the Windows receiver ↗</a></article>
-<article><h3>Just give me cleanup</h3><p>Already happy with your microphone? Add the local text rules to Hex on either computer. Keep your current shortcut.</p><a href="https://github.com/HRussellZFAC023/soundcore-for-the-freaking-hex/blob/main/SETUP.md#1-cleanup-only">Get the Hex transform ↗</a></article>
-</div>
-<aside>Using a coding agent? <a href="https://github.com/HRussellZFAC023/soundcore-for-the-freaking-hex/blob/main/AGENTS.md">Give it the setup checklist ↗</a></aside>
-</section>
-<section class="shots"><div class="wrap">
-<div class="kicker">Inside Hex</div><h2>Two settings worth <em>checking.</em></h2>
-<div class="pair">
-<figure><a href="hex-input.png"><img loading="lazy" src="hex-input.png" alt="Hex General settings, with Dictation shortcut at the top and Microphone under Audio" width="1960" height="1520"></a>
-<figcaption><h3>1. Check the microphone</h3><p>In General, pick <strong>soundcore Work</strong> on Mac or <strong>CABLE Output</strong> on Windows. Set the Mac shortcut to F18 as a backup. The screenshot shows example devices and keys.</p></figcaption></figure>
-<figure><a href="hex-output.png"><img loading="lazy" src="hex-output.png" alt="Hex Output pane with Clean up what I say and the Every dictation processing steps" width="1960" height="1520"></a>
-<figcaption><h3>2. Set the last cleanup step</h3><p>In Output, turn on <strong>Clean up what I say</strong>. Once the script is installed, add <strong>Clear dictation</strong> last. Test by speaking into a blank note. The Try box skips custom scripts.</p></figcaption></figure>
-</div>
-<p class="note">Select a screenshot to enlarge it. Example screens from <a href="https://github.com/anomalyco/hex/tree/v3.9.0/tests/golden">Hex 3.9.0</a> · <a href="HEX-LICENSE.txt">MIT license</a></p>
-</div></section>
-<section class="wrap faq"><h2>Before you <em>start.</em></h2><div>
-<details open><summary>Is it ready for everyday use?</summary><p>It’s an experimental build for the Work D3200. We’ve seen a tap go missing even when Bluetooth reports a connection. If Hex keeps listening, press F18 on Mac or use Hex’s Stop control to finish and keep your words.</p></details>
-<details><summary>Where does the audio go?</summary><p>For local use, pick a speech model in Hex that runs on your computer. The optional Windows link sends unencrypted audio and a token between the two computers. Only use it on a trusted, isolated connection. Keep it off on shared networks.</p></details>
-<details><summary>Will it rewrite everything I say?</summary><p>No. The rules fix specific patterns. Review dates, names and numbers. On supported Macs, Hex can also use Apple Intelligence. We’ve seen that time out on long notes. An <a href="https://github.com/HRussellZFAC023/soundcore-for-the-freaking-hex/blob/main/SETUP.md#optional-mac-paragraph-experiment">optional helper</a> suggests paragraph breaks while keeping the original words.</p></details>
-<details><summary>Can I use a Windows PC alone?</summary><p>The cleanup works on its own in Windows Hex. Pendant control currently requires a Mac to handle Bluetooth. The Mac and Windows apps are built from source, so expect some command-line setup.</p></details>
-</div></section>
-</main>
-<footer class="wrap"><div><strong>Soundcore for the Freaking Hex</strong><br>Independent project. Unaffiliated with soundcore or Hex.</div><a href="https://github.com/HRussellZFAC023/soundcore-for-the-freaking-hex/issues">Report a missed tap ↗</a></footer>
-<script src="cleanup.js"></script><script src="demo.js"></script>
-</body></html>
+<p>On a supported Mac, you can also use Apple Intelligence. If the built-in pass times out on longer notes, the local rules still run. The <a href="https://github.com/HRussellZFAC023/soundcore-for-the-freaking-hex/blob/main/SETUP.md#optional-mac-paragraph-experiment">optional paragraph helper</a> requires separate approval in Output.</p></section>
+<section id="help"><h2>Troubleshooting</h2>
+<h3>Double-tapping does nothing</h3>
+<p>Check that the pendant is connected, the bridge is running and your pointer is on the intended screen. Double-tap the front. Try your Hex shortcut. If the shortcut works, check the button connection before changing audio settings.</p>
+<h3>Hex won’t stop recording</h3>
+<p>Keep the intended text field focused. Use your dictation shortcut or run <code>hex dictation stop</code> on the recording computer. Stop keeps the text. Cancel discards it. Wait for the recording to finish before restarting anything.</p>
+<h3>Hex opens but doesn’t hear me</h3>
+<p>Check the input in General. On Mac, confirm that another app hasn’t taken over the mic. If you were using T3 voice, finish that recording and try again. On Windows, check that the tray receiver is connected and Hex is listening to CABLE Output.</p>
+<h3>The text goes to the wrong screen</h3>
+<p>Check that Synergy records screen changes in <code>~/Library/Logs/Synergy/synergy.jsonl</code>. If the pointer and the active screen disagree, stop sharing until routing is clear.</p></section>
+<section id="undo"><h2>Remove the bridge</h2>
+<p>Finish dictation. Exit the Windows tray app and press Control + C in the Mac bridge Terminal. Remove only login jobs you created for this setup. Restore your previous apps, microphone and keyboard shortcuts. If you added Clear dictation, remove that step in Output and restore your backed-up config.</p></section>
+<footer>Independent guide for the soundcore Work D3200. For pairing and touch controls, see <a href="https://www.typeless.com/help/devices/soundcore-work">Typeless</a> and <a href="https://service.soundcore.com/article-description/Troubleshooting-soundcore-Work-with-Typeless-D3200">soundcore support</a>. Example screenshots from <a href="https://github.com/anomalyco/hex/tree/v3.9.0/tests/golden">Hex 3.9.0</a> under the <a href="HEX-LICENSE.txt">MIT license</a>.</footer>
+</article></main><script src="cleanup.js"></script><script src="demo.js"></script></body></html>
