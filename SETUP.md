@@ -15,6 +15,12 @@ No Node installation is needed by Hex. Developers can run `node tests/cleanup.mj
 
 [Refine.swift](mac/Refine.swift) uses Apple's [Foundation Models](https://developer.apple.com/documentation/foundationmodels) on macOS 26+ with Apple Intelligence available. Build with `swiftc -parse-as-library -O mac/Refine.swift -o refine` using a compatible SDK and deployment target. Pipe a synthetic single paragraph into `./refine`. The model chooses sentence indices, never the output words. The program returns the original on errors. It is separate from Hex's built-in timeout and disabled by default.
 
+For the opt-in integration run `sh mac/prepare.sh` from the checkout. It prints a private staging directory. Review the generated hex.config.js and soundcore-paragraphs binary alongside the source. Back up the existing Hex config first. For a workspace using only this project's transform, copy soundcore-paragraphs into ~/.config/hex and replace the contents of the existing Hex config with the generated script. Keep one config file. For custom setups merge the extra function and imports manually. Run `hex commands check` and review the local process request under Output. Only approve a configuration you have verified. Re-check permissions after edits.
+
+The extra pass handles eligible single-paragraph English prose of 340 to 5000 characters with 4 to 55 sentences. It sends text on standard input to a local helper. The model proposes paragraph boundaries. The transform reconstructs text only from existing sentences and rejects changes beyond paragraph breaks. The helper has five seconds, so eligible long clips can take additional time after the built-in pass. No speech or typed text is sent over the internet by these scripts. The optional Windows bridge transports audio separately.
+
+Run `node tests/paragraphs.mjs` for refusal, output integrity and context checks. To undo, restore the backed-up config, check it with Hex, then remove only the soundcore-paragraphs helper. The base transform works without process access.
+
 ## 2. Mac bridge
 
 Requires a paired soundcore Work named exactly `soundcore Work`, Hex in `~/Applications/Hex.app`, and Apple command line development tools. Confirm the Work Bluetooth address in System Information. Keep competing pendant control apps closed during setup.

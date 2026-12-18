@@ -31,7 +31,7 @@ becomes
 
 > Can you move it to Wednesday?
 
-The local transform handles narrow corrections, some repeated starts, explicit lists of three to five items and paragraph breaks. Hex's Apple Intelligence step can time out on longer input. The transform works independently. Check important dates and numbers yourself.
+The local transform handles narrow corrections, some repeated starts, explicit lists of three to five items and paragraph breaks. Hex's Apple Intelligence step can time out on longer input. The transform works independently. An [optional on-device paragraph helper](SETUP.md#optional-mac-paragraph-experiment) can group longer prose without asking a model to regenerate the text. Check important dates and numbers yourself.
 
 ## What was tested
 
