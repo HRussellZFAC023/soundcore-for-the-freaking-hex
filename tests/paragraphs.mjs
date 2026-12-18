@@ -8,15 +8,15 @@ const sample="Please move the meeting to Friday. Can you ask the team whether th
 const local=runInNewContext(base+"\ntidy")(sample)
 let calls=0
 for (const result of [null,"Bad output","Wrong\n\ntext",sample.replace("The next","\n\nThe next"),sample.replace(" The next","\n\nThe next")]) {
-  const runLocal=async (exe,args,opts)=>{
+  const execFile=(exe,args,opts,callback)=>{
     calls++
     assert.equal(exe,"./soundcore-paragraphs")
     assert.equal(args.length,0)
     assert.equal(opts.input,sample)
-    if(result===null) throw Error("denied")
-    return {stdout:result}
+    if(result===null) return callback(Error("denied"))
+    callback(null,result)
   }
-  const fn=runInNewContext(base+"\nasync function"+extra+"\nwithParagraphs",{runLocal})
+  const fn=runInNewContext(base+"\nasync function"+extra+"\nwithParagraphs",{execFile})
   assert.equal(await fn(sample,{source:"typed-text"}),sample)
   assert.equal(await fn(sample,{application:"Terminal"}),sample)
   assert.equal(await fn("Short."),"Short.")

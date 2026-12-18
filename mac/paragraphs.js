@@ -1,7 +1,5 @@
 import { execFile } from "node:child_process"
-import { promisify } from "node:util"
 
-const runLocal = promisify(execFile)
 async function withParagraphs(input, context = {}) {
   const base = tidy(input, context)
   if (context.source === "typed-text" || /terminal|iterm|powershell|wezterm|alacritty|ghostty/i.test(context.application || "")) return base
@@ -11,7 +9,10 @@ async function withParagraphs(input, context = {}) {
   const sentences = flat.split(/(?<=[.!?]) +(?=[A-Z])/)
   if (sentences.length < 4 || sentences.length > 55) return base
   try {
-    const {stdout} = await runLocal("./soundcore-paragraphs", [], {input:flat, timeout:5000, maxBuffer:32768})
+    const stdout = await new Promise((resolve, reject) => {
+      execFile("./soundcore-paragraphs", [], {input:flat, timeout:5000, maxBuffer:32768},
+        (error, output) => error ? reject(error) : resolve(output))
+    })
     if (!stdout.includes("\n\n") || stdout.replace(/\n\n/g," ") !== flat) return base
     // Reconstruct from original sentences. Prefer explicit topic cues to guesses.
     const proposed = new Set(stdout.split("\n\n").slice(1).map(p=>p.split(/(?<=[.!?]) +(?=[A-Z])/)[0]))
