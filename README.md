@@ -1,8 +1,10 @@
 # Soundcore for the Freaking Hex
 
-Double-tap a **soundcore Work** pendant to start [Hex](https://anoma.ly/hex) dictation. Tap twice again to finish. Pair it once with your Mac. Optionally use the same mic from Windows through Synergy and VB-CABLE.
+You are writing a bug report on your desktop. Your mic is paired to your Mac. Normally that means switching devices or reaching for a different mic.
 
-[Setup guide](SETUP.md) · [Agent instructions](AGENTS.md) · [Website](https://hrussellzfac023.github.io/soundcore-for-the-freaking-hex/) · [Tests](tests/cleanup.mjs)
+With this project, click in the bug report, double-tap your **soundcore Work**, wait for [Hex](https://anoma.ly/hex) to start, and say what went wrong. Double-tap again. Your words land in the report, ready for you to check before sending. You can also just use it on a Mac.
+
+**[Try the cleanup demo](https://henry.russell.ac/soundcore-for-the-freaking-hex/#demo)** - [Set up the bridge](SETUP.md) - [Give this to an agent](AGENTS.md) - [See the tests](tests/cleanup.mjs)
 
 **Experimental.** This is an independent integration for Work D3200, tested with firmware 03.68 and Hex 3.9.0. A connected pendant can still miss a gesture. Keep F18 available. A heartbeat proves the control link responds, not that the touch sensor is sending events.
 
@@ -32,6 +34,18 @@ becomes
 > Can you move it to Wednesday?
 
 The local transform handles narrow corrections, some repeated starts, explicit lists of three to five items and paragraph breaks. Hex's Apple Intelligence step can time out on longer input. The transform works independently. An [optional on-device paragraph helper](SETUP.md#optional-mac-paragraph-experiment) can group longer prose without asking a model to regenerate the text. Check important dates and numbers yourself.
+
+<details>
+<summary>Where do I change my mic or cleanup settings in Hex?</summary>
+
+Open **General** to select your microphone. Use soundcore Work on the Mac and CABLE Output on Windows. In **Output**, add Clear dictation as the last step once the transform is installed. The pictures show Hex's sample settings.
+
+<a href="docs/hex-input.png"><img src="docs/hex-input.png" width="48%" alt="General settings and audio device picker"></a>
+<a href="docs/hex-output.png"><img src="docs/hex-output.png" width="48%" alt="Output and cleanup settings"></a>
+
+[Hex 3.9.0 example screenshots](https://github.com/anomalyco/hex/tree/v3.9.0/tests/golden) - [MIT license](docs/HEX-LICENSE.txt)
+
+</details>
 
 ## What was tested
 
