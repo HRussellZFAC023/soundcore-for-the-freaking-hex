@@ -1,0 +1,16 @@
+*.exe
+*.obj
+*.app/
+*.log
+*.bak
+*.plist
+token
+status.json
+config.json
+*.wav
+*.pcm
+*.m4a
+*.key
+.env*
+refine
+.DS_Store
