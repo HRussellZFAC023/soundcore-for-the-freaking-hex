@@ -135,6 +135,18 @@ static void feedInfo(TestPendant *p) {
     feed(p,info,sizeof(info));
 }
 static void testDictationRecovery(void) {
+    uint64_t sent=100;
+    assert(!consumeLocalFinish(&sent,500,false));
+    assert(consumeLocalFinish(&sent,1631,true));
+    assert(!consumeLocalFinish(&sent,1700,true));
+    sent=100;
+    assert(!consumeLocalFinish(&sent,5200,true));
+    bool unproven=false;
+    assert(!keepT3Link(&unproven,1000,950,990));
+    assert(!keepT3Link(&unproven,1000,4000,999));
+    assert(keepT3Link(&unproven,1000,4000,4080));
+    assert(!keepT3Link(&unproven,9000,12000,12100));
+    puts("PASS slow stop, manual finish, expired stop, stale ACK and bounded T3 recovery");
     ManualFinish f={.fromButton=true};
     assert(!finishStep(&f,10,true,false,true));
     assert(!finishStep(&f,4009,false,false,true));

@@ -2786,6 +2786,22 @@ static bool finishStep(ManualFinish *f,uint64_t now,bool manual,bool busy,bool r
     f->ended=0;
     return true;
 }
+// Track the recording that actually received STOP independently of the
+// short CoreAudio teardown grace. Never extend the input gating interval.
+static bool consumeLocalFinish(uint64_t *sent,uint64_t now,bool ended) {
+    if (!*sent) return false;
+    bool recent=now>=*sent && now-*sent<=5000;
+    if (ended || !recent) *sent=0;
+    return ended && recent;
+}
+
+// A fresh, solicited reply can spare one disruptive reconnect. It cannot
+// prove the touch sensor works. Two T3 sessions without a gesture rearm it.
+static bool keepT3Link(bool *unproven,uint64_t released,uint64_t tx,uint64_t ack) {
+    bool keep=!*unproven && released && tx>=released && ack>=tx;
+    *unproven=keep;
+    return keep;
+}
 static bool refreshInheritedLink(uint64_t *since, uint64_t now, uint64_t idleSince,
                                  bool ready, bool proven) {
     if (!*since) return false;
@@ -2800,6 +2816,8 @@ static bool refreshInheritedLink(uint64_t *since, uint64_t now, uint64_t idleSin
     uint64_t _lastAppCheck, _inheritedLinkAt;
     SharedMic _shared;
     ManualFinish _manual;
+    uint64_t _localStopSent;
+    bool _unprovenT3;
     bool _tapDuringSharedUse, _t3OnlySession;
 }
 
@@ -3861,7 +3879,10 @@ static bool refreshInheritedLink(uint64_t *since, uint64_t now, uint64_t idleSin
     }
 
     // Detect external Mac Typeless stop (UI/Esc/keyboard): typelessRunning 1->0 outside pendant STOP grace
-    if (typelessJustStopped && !inMacStopGrace && !macStartPending && !pcBusy &&
+    bool expectedFinish=consumeLocalFinish(&_localStopSent,now,typelessJustStopped);
+    if (expectedFinish && !inMacStopGrace)
+        logMsg("Delayed Hex finish matched pendant STOP; no extra stop needed");
+    if (typelessJustStopped && !expectedFinish && !inMacStopGrace && !macStartPending && !pcBusy &&
         !streamingNow && !triggerPendingMacStopSync) {
         triggerExternalTypelessStop = true;
     }
@@ -3929,9 +3950,12 @@ static bool refreshInheritedLink(uint64_t *since, uint64_t now, uint64_t idleSin
         _shared=(SharedMic){0};
         sharedCapture=false;
     }
+    uint64_t releasedAt=_shared.released;
     if (sharedMicStep(&_shared,now,sharedCapture,hexBusy,safe,ready) &&
         ![self isBridgeBusy]) {
-        if (_t3OnlySession) [self requestSoftReopen:@"t3_mic_released"];
+        if (_t3OnlySession && keepT3Link(&_unprovenT3,releasedAt,self.lastHeartbeatTxMs,self.lastHeartbeatAckMs))
+            logMsg("Retaining responsive button link after T3 release; awaiting physical gesture");
+        else if (_t3OnlySession) [self requestSoftReopen:@"t3_mic_released"];
         else [self requestHardRearm:@"shared_mic_released" force:NO];
         return;
     }
@@ -4360,6 +4384,7 @@ static bool frameMatches(const uint8_t *f, uint8_t group, uint8_t cmd) {
         }
         if (val == 0x00 || val == 0x01 || val == 0x02) {
             pthread_mutex_lock(&gStateLock);
+            _unprovenT3=false;
             gTapsThisLink++;
             gLastTapUnix = (int64_t)time(NULL);
             pthread_mutex_unlock(&gStateLock);
@@ -4552,6 +4577,7 @@ static bool allowIdleStart(bool pc, bool pcReady, bool pcOtherAudio, bool macOth
         static const uint8_t startCmd[]={0x55,0xbb,0x00,0x02,0x01,0x09,0x00,0x01,0x1d};
         [self enqueueFrame:startCmd length:sizeof(startCmd) tag:@"sharedStart"];
     }
+    _localStopSent=(shouldPostImmediateF18 && !startedDictation) ? now : 0;
     _manual=(ManualFinish){.fromButton=startedDictation && (shouldPostImmediateF18 || deferredMacStartDelayMs)};
     if (resetLastTypelessRunning) {
         self.lastTypelessRunning = NO;
