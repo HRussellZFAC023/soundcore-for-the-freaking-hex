@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 610" role="img" aria-label="Illustration of a graphite soundcore Work pendant with two tap marks">
+<defs>
+<linearGradient id="base" x2=".8" y2="1"><stop stop-color="#ffbd88"/><stop offset=".56" stop-color="#ff8955"/><stop offset="1" stop-color="#fd683e"/></linearGradient>
+<linearGradient id="edge" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="#11131a"/><stop offset=".12" stop-color="#818590"/><stop offset=".21" stop-color="#3a3e4b"/><stop offset=".46" stop-color="#151921"/><stop offset=".72" stop-color="#30333d"/><stop offset=".92" stop-color="#16171a"/><stop offset="1" stop-color="#090909"/></linearGradient>
+<radialGradient id="body" cx=".26" cy=".13" r="1"><stop stop-color="#777f8a"/><stop offset=".27" stop-color="#484e59"/><stop offset=".8" stop-color="#2e323b"/><stop offset=".96" stop-color="#191d24"/><stop offset="1" stop-color="#131518"/></radialGradient>
+<linearGradient id="rim" x2=".6" y2="1"><stop stop-color="#dedee1"/><stop offset=".4" stop-color="#6c7076"/><stop offset=".94" stop-color="#151619"/></linearGradient>
+<filter id="blur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="23"/></filter>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".78" numOctaves="3" stitchTiles="stitch"/></filter>
+<pattern id="mesh" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#52555e"/><circle cx="1.5" cy="1.5" r="1.5" fill="#05070c"/><circle cx="4.5" cy="4.5" r="1.5" fill="#090a0e"/></pattern>
+<path id="loop" d="M100 -50Q167 130 285 238Q345 57 465 -68"/>
+<g id="mic"><rect width="54" height="21" rx="10" y="1" fill="#aaaeb8"/><rect width="54" height="21" rx="10" fill="#111318"/><rect x="2" y="2" width="50" height="17" rx="8" fill="url(#mesh)"/></g>
+</defs>
+<path fill="url(#base)" d="M0 0h600v610H0z"/>
+<g stroke="#fff3d8" stroke-width="1.4" fill="none" opacity=".65">
+<circle cx="300" cy="335" r="209"/><circle cx="300" cy="335" r="241"/><circle cx="300" cy="335" r="273"/>
+</g>
+<g transform="translate(36 46)" filter="url(#blur)" opacity=".45" fill="#67230b"><ellipse cx="305" cy="329" rx="153" ry="155"/><use href="#loop" stroke="#703623" fill="none" stroke-width="33"/></g>
+<g fill="none"><use href="#loop" stroke="#16181f" stroke-width="17"/><use href="#loop" stroke="#505056" stroke-width="13" stroke-dasharray="1.3 2.2"/><use href="#loop" stroke="#99979b" stroke-width="3" opacity=".55" transform="translate(-4 -2)"/></g>
+<g transform="rotate(-13 295 340)">
+<rect x="263" y="128" width="57" height="116" rx="21" fill="url(#edge)"/><rect x="265" y="131" width="44" height="115" rx="16" fill="#22252c"/>
+<path d="M269 153h36v51h-36z" fill="url(#mesh)" opacity=".4"/>
+<ellipse cx="316" cy="339" rx="143" ry="155" fill="url(#edge)" stroke="#28272a" stroke-width="2"/>
+<rect x="436" y="307" width="24" height="65" rx="11" fill="#0a0c10"/><rect x="441" y="308" width="20" height="60" rx="10" fill="url(#rim)"/><rect x="442" y="310" width="13" height="56" rx="7" fill="#33353e"/>
+<ellipse cx="289" cy="332" rx="142" ry="155" fill="url(#body)" stroke="url(#rim)" stroke-width="2"/>
+<use href="#mic" x="252" y="211"/><use href="#mic" x="252" y="433"/>
+<circle cx="279" cy="250" r="10" fill="#ff671e" opacity=".32"/><circle cx="279" cy="250" r="5" fill="#ffae33"/><circle cx="278" cy="249" r="3" fill="#ffe39f"/>
+</g>
+<g fill="none" stroke="white" stroke-linecap="round" stroke-width="5.5"><path d="M435 208l20 -28m-2 46 37 -14m-24 39 27 1"/></g>
+<path fill="#fff" filter="url(#grain)" opacity=".115" d="M0 0h600v610H0z"/>
+</svg>

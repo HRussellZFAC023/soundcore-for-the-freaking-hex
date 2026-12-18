@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { runInNewContext } from "node:vm"
 const code = readFileSync(new URL("../hex/hex.config.js",import.meta.url), "utf8")
+assert.equal(readFileSync(new URL("../docs/cleanup.js",import.meta.url),"utf8").trim(),code.slice(code.indexOf("function tidy"),code.indexOf("export default")).trim(),"Refresh the website demo from the Hex transform")
 const tidy = runInNewContext(code.slice(code.indexOf("function tidy"),code.indexOf("export default"))+"\ntidy")
 let n=0
 function check(s,expected=s,context={}) {
